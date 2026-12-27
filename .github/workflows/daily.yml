@@ -1,0 +1,58 @@
+name: Daily
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: daily
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # What runs here is Veynode with all its packages, so it may only read.
+    permissions:
+      contents: read
+    outputs:
+      row: ${{ steps.check.outputs.row }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .tool-versions
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - id: check
+        run: bun check.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # Also when it went wrong: that is what the list is for.
+  write:
+    needs: check
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
+      - env:
+          ROW: ${{ needs.check.outputs.row }}
+        run: |
+          [ -n "$ROW" ] || ROW="| $(date -u +%F) | ❔ the check did not finish | | |"
+          printf '%s\n' "$ROW" > "$RUNNER_TEMP/row"
+          sed -i "/^| --- /r $RUNNER_TEMP/row" RESULTS.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "Add what was found on $(date -u +%F)"
+          git push -q
