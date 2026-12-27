@@ -4,4 +4,5 @@ Newest first. GitHub writes this by itself, and [each run](https://github.com/Ve
 
 | Day | Program | Attacks | Page |
 | --- | --- | --- | --- |
+| 2026-12-27 | ✅ 0.2.7, built from [`27789a67`](https://github.com/Veynode/veynode/commit/27789a67b54062f0710380ca7e2c7cc1d62e08ae) | ✅ 8 of 8 tests pass | ✅ 362 of 362 files are those of [`27789a67`](https://github.com/Veynode/veynode/commit/27789a67b54062f0710380ca7e2c7cc1d62e08ae) |
 | 2026-12-27 | ✅ 0.2.6, built from [`c6ec58a8`](https://github.com/Veynode/veynode/commit/c6ec58a8d4aa9c6ee5835ce77711c6c0d0368f77) | ✅ 8 of 8 tests pass | ✅ 360 of 360 files are those of [`c6ec58a8`](https://github.com/Veynode/veynode/commit/c6ec58a8d4aa9c6ee5835ce77711c6c0d0368f77) |
